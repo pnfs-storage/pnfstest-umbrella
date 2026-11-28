@@ -30,25 +30,36 @@ umbrella_download (SCONS_DOWNLOAD scons ${SCONS_TAR}
 umbrella_patchcheck (SCONS_PATCHCMD scons)
 
 #
-# scons needs python - most systems should have it, so rather than
-# building it we just check that it is in the path.
+# depends
 #
-find_program (SCONS_PYTHON NAMES python)
-if (SCONS_PYTHON)
-    message (STATUS "  scons: building with python ${SCONS_PYTHON}")
-else ()
-    message (FATAL_ERROR "scons: can't find python in your PATH?")
-endif ()
+include (umbrella/python)
 
 #
 # create scons target
 #
-ExternalProject_Add (scons ${SCONS_DOWNLOAD} ${SCONS_PATCHCMD}
-    CONFIGURE_COMMAND ""
-    BUILD_IN_SOURCE 1      # old school build
-    BUILD_COMMAND ${SCONS_PYTHON} bootstrap.py build/scons
-    INSTALL_COMMAND ${SCONS_PYTHON} build/scons/setup.py 
-                        install --prefix=${CMAKE_INSTALL_PREFIX}
+# uses standard pyproject.toml/setuptools build system.  we do that
+# via INSTALL_COMMAND with --no-build-isolation to avoid pip trying
+# to fetch build depends (cache-based umbrella builds may not have
+# network access).
+#
+# XXX: use sed to remove PEP 639 'license = "MIT"' statements since
+# current OS distributions have older setup setuptools that don't
+# understand the new format (the scons devs jumped the gun, SMH).
+# the license info is optional metadata that is not needed to run scons.
+# let's just get rid of it.
+#
+ExternalProject_Add (scons DEPENDS python
+    ${SCONS_DOWNLOAD} ${SCONS_PATCHCMD}
+    CONFIGURE_COMMAND sed -i
+        -e "s/^license = .MIT./license = {text = \"MIT\"}/"
+        -e "/^license-files = [[]/,/]/d"
+        <SOURCE_DIR>/pyproject.toml
+    BUILD_COMMAND ""
+    INSTALL_COMMAND ${UMBRELLA_ENV} python3 -m pip install
+            --prefix=${CMAKE_INSTALL_PREFIX}
+            --no-build-isolation
+            --no-user
+            <SOURCE_DIR>
     UPDATE_COMMAND "")
 
 endif (NOT TARGET scons)
