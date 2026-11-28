@@ -565,10 +565,12 @@ endfunction()
 #   UMBRELLA_ENV: wrapper script that prepends UMBRELLA_BINPATH to PATH
 #   UMBRELLA_CMAKECACHE: init cache values for cmake-based projects
 #
-# for autotools-based projects:
+# for autotools-based and other non-cmake projects:
 #   UMBRELLA_PKGCFGPATH: PKG_CONFIG_PATH to pass to configure script
-#   UMBRELLA_CPPFLAGS: preprocessor flags to pass into configure script
-#   UMBRELLA_LDFLAGS: link flags to pass into configure script
+#   UMBRELLA_CPPFLAGS_VAL: preprocessor flags to pass into configure script
+#   UMBRELLA_CPPFLAGS: UMBRELLA_CPPFLAGS_VAL with "CPPFLAGS=" prepended
+#   UMBRELLA_LDFLAGS_VAL: link flags to pass into configure script
+#   UMBRELLA_LDFLAGS: UMBRELLA_LDFLAGS_VAL with "LDFLAGS=" prepended
 #   UMBRELLA_COMP: C/C++ compilers for autoconf
 #   UMBRELLA_MPICOMP: C/C++ compilers with MPI for autoconf
 #
@@ -729,51 +731,56 @@ string(REPLACE ";" ":" UMBRELLA_PKGCFGPATH "${UMBRELLA_PKGCFGPATH}")
 set (UMBRELLA_PKGCFGPATH "PKG_CONFIG_PATH=${UMBRELLA_PKGCFGPATH}")
 
 #
-# UMBRELLA_CPPFLAGS: preprocessor flags for autoconfig projects.
+# UMBRELLA_CPPFLAGS_VAL/UMBRELLA_CPPFLAGS: preprocessor flags for
+# autoconfig and other non-cmake based projects.
 # we assume we just need CMAKE_INSTALL_PREFIX, CMAKE_PREFIX_PATH,
 # and CMAKE_INCLUDE_PATH.  for other stuff autoconfig will use
 # pkg-config to find additional header paths...
 #
-set(UMBRELLA_CPPFLAGS "-I${CMAKE_INSTALL_PREFIX}/include")
+set(UMBRELLA_CPPFLAGS_VAL "-I${CMAKE_INSTALL_PREFIX}/include")
 foreach(umbrella_val ${CMAKE_INCLUDE_PATH})
-    set(UMBRELLA_CPPFLAGS "${UMBRELLA_CPPFLAGS} -I${umbrella_val}")
+    set(UMBRELLA_CPPFLAGS_VAL "${UMBRELLA_CPPFLAGS_VAL} -I${umbrella_val}")
 endforeach()
 foreach(umbrella_val ${CMAKE_PREFIX_PATH})
-    set(UMBRELLA_CPPFLAGS "${UMBRELLA_CPPFLAGS} -I${umbrella_val}/include")
+    set(UMBRELLA_CPPFLAGS_VAL
+        "${UMBRELLA_CPPFLAGS_VAL} -I${umbrella_val}/include")
 endforeach()
-set(UMBRELLA_CPPFLAGS "CPPFLAGS=${UMBRELLA_CPPFLAGS}")
+set(UMBRELLA_CPPFLAGS "CPPFLAGS=${UMBRELLA_CPPFLAGS_VAL}")
 
 #
-# UMBRELLA_LDFLAGS: linker flags for autoconfig projects.
+# UMBRELLA_LDFLAGS_VAL/UMBRELLA_LDFLAGS: linker flags for
+# autoconfig projects and other non-cmake based project.
 # we assume we just need CMAKE_INSTALL_PREFIX, CMAKE_PREFIX_PATH,
 # and CMAKE_LIBRARY_PATH.  for other stuff autoconfig will use
 # pkg-config to find additional header paths...
 #
-unset(UMBRELLA_LDFLAGS)
+unset(UMBRELLA_LDFLAGS_VAL)
 foreach(umbrella_val ${UMBRELLA_LIBDIRS})
-    if(NOT DEFINED UMBRELLA_LDFLAGS)
-      set(UMBRELLA_LDFLAGS "-L${umbrella_val} -Wl,-rpath,${umbrella_val}")
+    if(NOT DEFINED UMBRELLA_LDFLAGS_VAL)
+      set(UMBRELLA_LDFLAGS_VAL "-L${umbrella_val} -Wl,-rpath,${umbrella_val}")
     else()
-      set(UMBRELLA_LDFLAGS
-          "${UMBRELLA_LDFLAGS} -L${umbrella_val} -Wl,-rpath,${umbrella_val}")
+      set(UMBRELLA_LDFLAGS_VAL
+        "${UMBRELLA_LDFLAGS_VAL} -L${umbrella_val} -Wl,-rpath,${umbrella_val}")
     endif()
 endforeach()
 foreach(umbrella_val ${CMAKE_LIBRARY_PATH})
-    set(UMBRELLA_LDFLAGS
-        "${UMBRELLA_LDFLAGS} -L${umbrella_val} -Wl,-rpath,${umbrella_val}")
+    set(UMBRELLA_LDFLAGS_VAL
+        "${UMBRELLA_LDFLAGS_VAL} -L${umbrella_val} -Wl,-rpath,${umbrella_val}")
 endforeach()
 foreach(umbrella_val ${CMAKE_PREFIX_PATH})
     if(EXISTS "${umbrella_val}/lib64")
-        set(UMBRELLA_LDFLAGS "${UMBRELLA_LDFLAGS} -L${umbrella_val}/lib64")
-        set(UMBRELLA_LDFLAGS
-            "${UMBRELLA_LDFLAGS} -Wl,-rpath,${umbrella_val}/lib64")
+        set(UMBRELLA_LDFLAGS_VAL
+            "${UMBRELLA_LDFLAGS_VAL} -L${umbrella_val}/lib64")
+        set(UMBRELLA_LDFLAGS_VAL
+            "${UMBRELLA_LDFLAGS_VAL} -Wl,-rpath,${umbrella_val}/lib64")
     elseif(EXISTS "${umbrella_val}/lib")
-        set(UMBRELLA_LDFLAGS "${UMBRELLA_LDFLAGS} -L${umbrella_val}/lib")
-        set(UMBRELLA_LDFLAGS
-            "${UMBRELLA_LDFLAGS} -Wl,-rpath,${umbrella_val}/lib")
+        set(UMBRELLA_LDFLAGS_VAL
+            "${UMBRELLA_LDFLAGS_VAL} -L${umbrella_val}/lib")
+        set(UMBRELLA_LDFLAGS_VAL
+            "${UMBRELLA_LDFLAGS_VAL} -Wl,-rpath,${umbrella_val}/lib")
     endif()
 endforeach()
-set(UMBRELLA_LDFLAGS "LDFLAGS=${UMBRELLA_LDFLAGS}")
+set(UMBRELLA_LDFLAGS "LDFLAGS=${UMBRELLA_LDFLAGS_VAL}")
 
 # compiler settings, the second one is to force an mpi wrapper based compile.
 if (DEFINED CMAKE_OSX_SYSROOT AND NOT CMAKE_OSX_SYSROOT STREQUAL "")
