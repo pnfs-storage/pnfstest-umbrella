@@ -39,20 +39,15 @@ umbrella_download (FIO_DOWNLOAD fio ${FIO_TAR}
 umbrella_patchcheck (FIO_PATCHCMD fio)
 
 #
-# fio does not use autoconfig, it just impefectly fakes it.
-# work arounds...
-#
-string(REGEX REPLACE "^CPPFLAGS=" "" fio_cflags "${UMBRELLA_CPPFLAGS}")
-string(REGEX REPLACE "^LDFLAGS=" "" fio_ldflags "${UMBRELLA_LDFLAGS}")
-
-####
-#
-# create fio target
+# create fio target.  note that fio does not use autoconfig, 
+# it just impefectly fakes it.   we need to set CFLAGS and LDFLAGS
+# to work around this.
 #
 ExternalProject_Add (fio DEPENDS ${fio_depend}
     ${FIO_DOWNLOAD} ${FIO_PATCHCMD}
     CONFIGURE_COMMAND env CC=${CMAKE_C_COMPILER}
-                          "CFLAGS=${fio_cflags}" "LDFLAGS=${fio_ldflags}"
+                          "CFLAGS=${UMBRELLA_CPPFLAGS_VAL}"
+                          "LDFLAGS=${UMBRELLA_LDFLAGS_VAL}"
                       <SOURCE_DIR>/configure
                       --prefix=${CMAKE_INSTALL_PREFIX}
     UPDATE_COMMAND "")
