@@ -9,6 +9,9 @@
 #  PYTHON_TAG           - tag to checkout of git
 #  PYTHON_TAR           - cache tar file name (default should be ok)
 #  PYTHON_OPTIMIZATIONS - build python with --enable-optimizations
+#  SETUPTOOLS_REPO      - python setuptools repository
+#  SETUPTOOLS_TAG       - setuptools tag to checkout of git
+#  SETUPTOOLS_TAR       - setuptools cache tar file name
 #
 
 if (TARGET python)
@@ -56,7 +59,11 @@ if (TARGET python)   # can only be true if we are using a prebuilt target
 endif (TARGET python)
 
 #
-# we are building our own python from source
+# we are building our own python from source.   unfortunately, setuptools
+# has been unbundled from the main python distribution and we really want
+# to build and install it along side of python.  we add an internal target
+# that just downloads the source (or unpacks the cache tar file) and
+# then we can install setup tools after the python install is done.
 #
 
 #
@@ -69,7 +76,12 @@ umbrella_defineopt (PYTHON_TAR "python-${PYTHON_TAG}.tar.gz"
                     STRING "PYTHON cache tar file")
 umbrella_defineopt (PYTHON_OPTIMIZATIONS "ON" BOOL
                     "build python with --enable-optimizations")
-
+umbrella_defineopt (SETUPTOOLS_REPO
+                    "https://github.com/pypa/setuptools.git"
+                    STRING "SETUPTOOLS GIT repository")
+umbrella_defineopt (SETUPTOOLS_TAG "main" STRING "SETUPTOOLS GIT tag")
+umbrella_defineopt (SETUPTOOLS_TAR "setuptools-${SETUPTOOLS_TAG}.tar.gz"
+                    STRING "SETUPTOOLS cache tar file")
 
 #
 # generate parts of the ExternalProject_Add args...
@@ -78,6 +90,10 @@ umbrella_download (PYTHON_DOWNLOAD python ${PYTHON_TAR}
                    GIT_REPOSITORY ${PYTHON_REPO}
                    GIT_TAG ${PYTHON_TAG})
 umbrella_patchcheck (PYTHON_PATCHCMD python)
+umbrella_download (SETUPTOOLS_DOWNLOAD setuptools ${SETUPTOOLS_TAR}
+                   GIT_REPOSITORY ${SETUPTOOLS_REPO}
+                   GIT_TAG ${SETUPTOOLS_TAG})
+umbrella_patchcheck (SETUPTOOLS_PATCHCMD setuptools)
 
 #
 # depends
@@ -99,14 +115,30 @@ if (PYTHON_OPTIMIZATIONS)
 endif()
 
 #
+# create setuptools source code download target
+#
+ExternalProject_Add (setuptools
+    ${SETUPTOOLS_DOWNLOAD} ${SETUPTOOLS_PATCHCMD}
+    CONFIGURE_COMMAND ""
+    BUILD_COMMAND ""
+    INSTALL_COMMAND ""
+    UPDATE_COMMAND "")
+
+#
 # create python target
 #
 ExternalProject_Add (python DEPENDS bzip2 libffi mpdecimal openssl
-                                     sqlite3 xz zlib
+                                     setuptools sqlite3 xz zlib
     ${PYTHON_DOWNLOAD} ${PYTHON_PATCHCMD}
     CONFIGURE_COMMAND <SOURCE_DIR>/configure ${UMBRELLA_COMP}
                       ${UMBRELLA_CPPFLAGS} ${UMBRELLA_LDFLAGS}
                       --prefix=${CMAKE_INSTALL_PREFIX}
                       ${PYTHON_EXTRA_FLAGS}
                       --enable-shared
+    INSTALL_COMMAND make install
+    COMMAND <BINARY_DIR>/python -m ensurepip --upgrade --default-pip
+    COMMAND <BINARY_DIR>/python -m pip install
+            --prefix=${CMAKE_INSTALL_PREFIX}
+            --no-user
+            <SOURCE_DIR>/../../../setuptools-prefix/src/setuptools
     UPDATE_COMMAND "")
