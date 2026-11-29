@@ -34,6 +34,22 @@ umbrella_download (READLINE_DOWNLOAD readline ${READLINE_TAR}
 umbrella_patchcheck (READLINE_PATCHCMD readline)
 
 #
+# readline depends on having a terminal library.  we are going to
+# assume that all posix systems are going to have one (if that breaks,
+# we will have to add an umbrella build for ncurses).  for now we are
+# going to use find_library() to find the correct name for the
+# terminal lib for this system (since the name can vary across
+# platforms).
+#
+find_library(READLINE_TINFO NAMES tinfo terminfo ncurses)
+if (NOT READLINE_TINFO)
+    message(FATAL_ERROR "readline: cannot find tinfo/terminfo/ncurses library")
+endif()
+get_filename_component(READLINE_TINFO_LIB ${READLINE_TINFO} NAME_WE)
+string(REPLACE "lib" "-l" READLINE_SHLIB_LIBS ${READLINE_TINFO_LIB})
+message(STATUS "  readline: using terminal lib ${READLINE_SHLIB_LIBS}")
+
+#
 # create readline target
 #
 ExternalProject_Add (readline ${READLINE_DOWNLOAD} ${READLINE_PATCHCMD}
@@ -41,6 +57,7 @@ ExternalProject_Add (readline ${READLINE_DOWNLOAD} ${READLINE_PATCHCMD}
                       ${UMBRELLA_CPPFLAGS} ${UMBRELLA_LDFLAGS}
                       --prefix=${CMAKE_INSTALL_PREFIX}
                       --enable-shared
+    BUILD_COMMAND make SHLIB_LIBS=${READLINE_SHLIB_LIBS}
     UPDATE_COMMAND "")
 
 endif (NOT TARGET readline)
