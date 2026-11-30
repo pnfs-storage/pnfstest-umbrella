@@ -37,6 +37,7 @@ umbrella_patchcheck (NINJA_PATCHCMD ninja)
 # ignored (relevant only if you are changing ninja internals).
 #
 ExternalProject_Add (ninja ${NINJA_DOWNLOAD} ${NINJA_PATCHCMD}
+    CMAKE_ARGS -DBUILD_TESTING=OFF
     CMAKE_CACHE_ARGS ${UMBRELLA_CMAKECACHE}
     UPDATE_COMMAND "")
 
