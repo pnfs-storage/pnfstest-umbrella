@@ -15,7 +15,7 @@ if (NOT TARGET pmdk)
 #
 # umbrella option variables
 #
-umbrella_defineopt (PMDK_REPO "https://github.com/pmem/pmdk.git"
+umbrella_defineopt (PMDK_REPO "https://github.com/daos-stack/pmdk.git"
      STRING "pmdk GIT repository")
 umbrella_defineopt (PMDK_TAG "master" STRING "pmdk GIT tag")
 umbrella_defineopt (PMDK_TAR "pmdk-${PMDK_TAG}.tar.gz"
@@ -33,7 +33,6 @@ umbrella_patchcheck (PMDK_PATCHCMD pmdk)
 # depends
 #
 include (umbrella/ndctl)
-include (umbrella/ofi)      # XXX: optional, make it an option?
 
 #
 # settings to make the Makefile do the correct thing for us.
@@ -48,7 +47,7 @@ set(pmdk-makeargs ${UMBRELLA_COMP} ${UMBRELLA_CPPFLAGS} ${pmdk-extra-ldflags}
 #
 # create pmdk target
 #
-ExternalProject_Add (pmdk DEPENDS ndctl ofi
+ExternalProject_Add (pmdk DEPENDS ndctl
     ${PMDK_DOWNLOAD} ${PMDK_PATCHCMD}
     CONFIGURE_COMMAND ""
     BUILD_IN_SOURCE 1
@@ -57,7 +56,6 @@ ExternalProject_Add (pmdk DEPENDS ndctl ofi
     INSTALL_COMMAND env "${UMBRELLA_PKGCFGPATH}"
                     make ${pmdk-makeargs} install
     ### TEST_COMMAND make prefix=${CMAKE_INSTALL_PREFIX} check
-    UPDATE_COMMAND ""
-)
+    UPDATE_COMMAND "")
 
 endif (NOT TARGET pmdk)

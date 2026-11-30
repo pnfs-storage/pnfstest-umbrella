@@ -13,13 +13,21 @@
 if (NOT TARGET kmod)
 
 #
+# depends
+#
+include (umbrella/meson)
+include (umbrella/ninja)
+include (umbrella/xz)
+include (umbrella/zstd)
+
+#
 # umbrella option variables
 #
-umbrella_defineopt (KMOD_REPO 
+umbrella_defineopt (KMOD_REPO
     "https://git.kernel.org/pub/scm/utils/kernel/kmod/kmod.git"
     STRING "KMOD GIT repository")
 umbrella_defineopt (KMOD_TAG "master" STRING "KMOD GIT tag")
-umbrella_defineopt (KMOD_TAR "kmod-${KMOD_TAG}.tar.gz" 
+umbrella_defineopt (KMOD_TAR "kmod-${KMOD_TAG}.tar.gz"
     STRING "KMOD cache tar file")
 
 #
@@ -31,23 +39,20 @@ umbrella_download (KMOD_DOWNLOAD kmod ${KMOD_TAR}
 umbrella_patchcheck (KMOD_PATCHCMD kmod)
 
 #
-# create kmod target
+# create kmod target.  kmod switched from autotools to meson.
 #
-ExternalProject_Add (kmod ${KMOD_DOWNLOAD} ${KMOD_PATCHCMD}
-    CONFIGURE_COMMAND <SOURCE_DIR>/configure ${UMBRELLA_COMP}
-                      ${UMBRELLA_CPPFLAGS} ${UMBRELLA_LDFLAGS}
-                      --prefix=${CMAKE_INSTALL_PREFIX}
-                      --disable-manpages --without-bashcompletiondir
+ExternalProject_Add (kmod DEPENDS meson ninja xz zstd
+    ${KMOD_DOWNLOAD} ${KMOD_PATCHCMD}
+    CONFIGURE_COMMAND
+        ${UMBRELLA_MESON_ENV} meson setup <BINARY_DIR> <SOURCE_DIR>
+        --prefix=${CMAKE_INSTALL_PREFIX}
+        --libdir=lib
+        --buildtype=release
+        -Dmanpages=false
+        -Ddocs=false
+        -Dmbedtls=disabled  # requires jsonschema and rust, skip for now
+    BUILD_COMMAND ${UMBRELLA_ENV} ninja -C <BINARY_DIR>
+    INSTALL_COMMAND ${UMBRELLA_ENV} ninja -C <BINARY_DIR> install
     UPDATE_COMMAND "")
-
-#
-# add extra autogen prepare step
-#
-ExternalProject_Add_Step (kmod prepare
-    COMMAND ${UMBRELLA_PREFIX}/ensure-autogen <SOURCE_DIR>/autogen.sh
-    COMMENT "preparing source for configure"
-    DEPENDEES update
-    DEPENDERS configure
-    WORKING_DIRECTORY <SOURCE_DIR>)
 
 endif (NOT TARGET kmod)
