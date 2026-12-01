@@ -20,7 +20,7 @@ if (NOT TARGET zlib)
 #
 umbrella_defineopt (ZLIB_REPO "https://github.com/madler/zlib.git"
                     STRING "ZLIB GIT repository")
-umbrella_defineopt (ZLIB_TAG "v1.4" STRING "ZLIB GIT tag")
+umbrella_defineopt (ZLIB_TAG "master" STRING "ZLIB GIT tag")
 umbrella_defineopt (ZLIB_TAR "zlib-${ZLIB_TAG}.tar.gz"
                     STRING "ZLIB cache tar file")
 
