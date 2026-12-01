@@ -41,10 +41,7 @@ umbrella_patchcheck (SETUPTOOLS_SCM_PATCHCMD setuptools-scm)
 #
 ExternalProject_Add (setuptools-scm DEPENDS python packaging vcs-versioning
     ${SETUPTOOLS_SCM_DOWNLOAD} ${SETUPTOOLS_SCM_PATCHCMD}
-    CONFIGURE_COMMAND sed -i
-        -e "s/^license = .MIT./license = {text = \"MIT\"}/"
-        -e "/^license-files = [[]/,/]/d"
-        <SOURCE_DIR>/pyproject.toml
+    CONFIGURE_COMMAND ""
     BUILD_COMMAND ""
     INSTALL_COMMAND ${UMBRELLA_ENV} python3 -m pip install
         --prefix=${CMAKE_INSTALL_PREFIX}
