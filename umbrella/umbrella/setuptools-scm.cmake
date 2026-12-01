@@ -47,8 +47,9 @@ ExternalProject_Add (setuptools-scm DEPENDS python packaging vcs-versioning
         <SOURCE_DIR>/pyproject.toml
     BUILD_COMMAND ""
     INSTALL_COMMAND ${UMBRELLA_ENV} python3 -m pip install
-            --prefix=${CMAKE_INSTALL_PREFIX}
-            --no-build-isolation --no-deps --no-user <SOURCE_DIR>
+        --prefix=${CMAKE_INSTALL_PREFIX}
+        --no-build-isolation --no-deps --no-user
+        <SOURCE_DIR>/setuptools-scm
     UPDATE_COMMAND "")
 
 endif (NOT TARGET setuptools-scm)
