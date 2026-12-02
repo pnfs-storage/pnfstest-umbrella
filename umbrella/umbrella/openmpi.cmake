@@ -63,7 +63,7 @@ ExternalProject_Add (openmpi DEPENDS ${OPENMPI_OPT_DEPENDS}
                       ${UMBRELLA_PKGCFGPATH}
                       --prefix=${CMAKE_INSTALL_PREFIX}
                       ${OPENMPI_EXTRA_FLAGS}
-                      UPDATE_COMMAND "")
+    UPDATE_COMMAND "")
 
 #
 # add extra autogen prepare step

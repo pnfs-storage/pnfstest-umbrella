@@ -59,7 +59,7 @@ ExternalProject_Add (mpich DEPENDS ${MPICH_OPT_DEPENDS}
                       ${UMBRELLA_CPPFLAGS} ${UMBRELLA_LDFLAGS}
                       --prefix=${CMAKE_INSTALL_PREFIX}
                       ${MPICH_EXTRA_FLAGS}
-                      UPDATE_COMMAND "")
+    UPDATE_COMMAND "")
 
 #
 # add extra autogen prepare step
