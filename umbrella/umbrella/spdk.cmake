@@ -47,6 +47,10 @@ umbrella_patchcheck (SPDK_PATCHCMD spdk)
 # notes: 
 #  - SPDK uses its own configure/make build system
 #  - DPDK is included via git submodule and is built with spdk
+#     - we pass LDFLAGS (with all our rpath config) down to DPDK's
+#       meson build using SPDK's DPDK_LDFLAGS variable (gets plugged
+#       in to -Dc_link_args).  this ensures that RPATH/RUNPATH
+#       is set as expected in dpdk shared libs made by spdk.
 #  - config currently targeted towards DAOS (general enough?)
 #  - without-crypto: disables vbdev crypto block dev only
 #  - disable Python pkg install (requires "uv" and thus rust)
@@ -76,7 +80,9 @@ ExternalProject_Add (spdk
         --without-crypto
         --with-isal=${CMAKE_INSTALL_PREFIX}
         --with-isal-crypto=${CMAKE_INSTALL_PREFIX}
-    BUILD_COMMAND ${UMBRELLA_ENV} make
+    BUILD_COMMAND ${UMBRELLA_ENV}
+                  make
+                  "DPDK_LDFLAGS=${UMBRELLA_LDFLAGS_VAL}"
     #
     # make patchelf step a no-op.  we want our umbrella rpath!
     #
