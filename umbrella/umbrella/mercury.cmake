@@ -52,7 +52,7 @@ set (MERCURY_SUFF "${CMAKE_SHARED_LIBRARY_SUFFIX}")  # ".so" / ".dylib"
 #
 # na options
 #
-umbrella_defineopt (MERCURY_NA_INITIALLY_ON "bmi;cci;ofi;sm" STRING
+umbrella_defineopt (MERCURY_NA_INITIALLY_ON "bmi;ofi;sm" STRING
      "List of default-enabled NAs")
 
 # use MERCURY_NA_INITIALLY_ON to select initial defaults for each NA
