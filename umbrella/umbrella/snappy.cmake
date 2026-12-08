@@ -18,7 +18,7 @@ if (NOT TARGET snappy)
 #
 umbrella_defineopt (SNAPPY_REPO "https://github.com/google/snappy"
                     STRING "SNAPPY GIT repository")
-umbrella_defineopt (SNAPPY_TAG "master" STRING "SNAPPY GIT tag")
+umbrella_defineopt (SNAPPY_TAG "main" STRING "SNAPPY GIT tag")
 umbrella_defineopt (SNAPPY_TAR "snappy-${SNAPPY_TAG}.tar.gz" 
                     STRING "SNAPPY cache tar file")
 
