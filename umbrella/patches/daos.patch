@@ -1,0 +1,95 @@
+diff --git a/site_scons/prereq_tools/base.py b/site_scons/prereq_tools/base.py
+index 2c022b1b71..391d1b7388 100644
+--- a/site_scons/prereq_tools/base.py
++++ b/site_scons/prereq_tools/base.py
+@@ -1370,10 +1370,11 @@ class _Component():  # pylint: disable=too-many-instance-attributes
+         if self.skip_arch:
+             return
+ 
+-        if not self.retriever:
++        # search user's ALT_PREFIX for component using get_prebuilt_path().
++        # fallback to /usr if no retriever and no ALT_PREFIX given.
++        self.prebuilt_path = self.prereqs.get_prebuilt_path(self, self.name)
++        if self.prebuilt_path is None and not self.retriever:
+             self.prebuilt_path = "/usr"
+-        else:
+-            self.prebuilt_path = self.prereqs.get_prebuilt_path(self, self.name)
+ 
+         (self.component_prefix, self.prefix) = self.prereqs.get_prefixes(self.name,
+                                                                          self.prebuilt_path,
+diff --git a/src/cart/crt_hg.h b/src/cart/crt_hg.h
+index e50b3ffbba..6998032c31 100644
+--- a/src/cart/crt_hg.h
++++ b/src/cart/crt_hg.h
+@@ -16,7 +16,7 @@
+ #include <mercury_types.h>
+ #include <mercury_macros.h>
+ #include <mercury_proc.h>
+-#include <mercury_proc_string.h>
++#include <mercury_proc_extra.h>
+ #include <mercury_log.h>
+ #include <mercury_config.h>
+ 
+diff --git a/src/control/lib/spdk/src/nvme_control.c b/src/control/lib/spdk/src/nvme_control.c
+index 280a5cc260..c2108c2e6d 100644
+--- a/src/control/lib/spdk/src/nvme_control.c
++++ b/src/control/lib/spdk/src/nvme_control.c
+@@ -113,7 +113,7 @@ write_complete(void *arg, const struct spdk_nvme_cpl *completion)
+ 		data->result = LBA0_WRITE_SUCCESS;
+ 	} else {
+ 		fprintf(stderr, "I/O error status: %s\n",
+-			spdk_nvme_cpl_get_status_string(&completion->status));
++			spdk_nvme_cpl_get_status_string_ext(&completion->status, 0));
+ 		fprintf(stderr, "Write I/O failed, aborting run\n");
+ 		data->result = LBA0_WRITE_FAIL;
+ 	}
+@@ -312,7 +312,7 @@ nvme_format(char *ctrlr_pci_addr)
+ 		return ret;
+ 
+ 	cdata = spdk_nvme_ctrlr_get_data(ctrlr_entry->ctrlr);
+-	if (!cdata->oacs.format) {
++	if (!cdata->oacs.fnvms) {
+ 		snprintf(ret->info, sizeof(ret->info),
+ 			 "controller does not support format nvm command");
+ 		ret->rc = -NVMEC_ERR_NOT_SUPPORTED;
+diff --git a/src/utils/ddb/SConscript b/src/utils/ddb/SConscript
+index 7d8f521f46..5731bdb4a9 100644
+--- a/src/utils/ddb/SConscript
++++ b/src/utils/ddb/SConscript
+@@ -57,8 +57,9 @@ def scons():
+     ddblib = denv.d_library('ddb', src, LIBS=libs)
+     denv.Install('$PREFIX/lib64/daos_srv/', ddblib)
+ 
+-    # tests
+-    SConscript('tests/SConscript', exports=['denv'])
++    # build tests if specified in the user's scons command
++    if prereqs.test_requested():
++        SConscript('tests/SConscript', exports=['denv'])
+ 
+ 
+ if __name__ == "SCons.Script":
+diff --git a/src/utils/dlck/SConscript b/src/utils/dlck/SConscript
+index 34ebafd52c..6a04202cd2 100644
+--- a/src/utils/dlck/SConscript
++++ b/src/utils/dlck/SConscript
+@@ -3,7 +3,7 @@
+ 
+ def scons():
+     """Execute build"""
+-    Import('env')
++    Import('env', 'prereqs')
+ 
+     denv = env.Clone()
+     denv.Append(OBJPREFIX="dlck_")
+@@ -39,8 +39,9 @@ def scons():
+     dlck = denv.d_program('dlck', src, LIBS=libs)
+     denv.Install('$PREFIX/bin', dlck)
+ 
+-    # build tests
+-    SConscript('tests/SConscript')
++    # build tests if specified in the user's scons command
++    if prereqs.test_requested():
++        SConscript('tests/SConscript')
+ 
+ 
+ if __name__ == "SCons.Script":
