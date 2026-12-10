@@ -27,7 +27,7 @@ endif()
 #
 umbrella_defineopt (DISTRO_REPO "https://github.com/python-distro/distro.git"
                     STRING "DISTRO GIT repository")
-umbrella_defineopt (DISTRO_TAG "main" STRING "DISTRO GIT tag")
+umbrella_defineopt (DISTRO_TAG "master" STRING "DISTRO GIT tag")
 umbrella_defineopt (DISTRO_TAR "distro-${DISTRO_TAG}.tar.gz"
                     STRING "DISTRO cache tar file")
 
