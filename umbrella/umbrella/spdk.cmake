@@ -20,6 +20,7 @@ include (umbrella/meson)
 include (umbrella/ninja)
 include (umbrella/pyelftools)
 include (umbrella/jinja2)
+include (umbrella/pyyaml)
 include (umbrella/tabulate)
 
 #
@@ -59,7 +60,7 @@ umbrella_patchcheck (SPDK_PATCHCMD spdk)
 #
 
 ExternalProject_Add (spdk
-    DEPENDS isal isal_crypto libaio libuuid meson ninja
+    DEPENDS isal isal_crypto libaio libuuid meson ninja pyyaml
         pyelftools jinja2 tabulate
     ${SPDK_DOWNLOAD} ${SPDK_PATCHCMD}
     BUILD_IN_SOURCE 1
