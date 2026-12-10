@@ -12,9 +12,7 @@
 
 if (NOT TARGET vcs-versioning)
 
-include (umbrella/python)
-include (umbrella/pip)
-include (umbrella/packaging)
+include (umbrella/setuptools)
 
 #
 # umbrella option variables
@@ -38,7 +36,7 @@ umbrella_patchcheck (VCS_VERSIONING_PATCHCMD vcs-versioning)
 #
 # create vcs-versioning target.
 #
-ExternalProject_Add (vcs-versioning DEPENDS pip packaging
+ExternalProject_Add (vcs-versioning DEPENDS setuptools
     ${VCS_VERSIONING_DOWNLOAD} ${VCS_VERSIONING_PATCHCMD}
     SOURCE_SUBDIR vcs-versioning
     CONFIGURE_COMMAND ""

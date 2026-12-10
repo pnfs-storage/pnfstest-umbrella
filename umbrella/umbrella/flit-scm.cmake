@@ -12,8 +12,6 @@
 
 if (NOT TARGET flit-scm)
 
-include (umbrella/python)
-include (umbrella/pip)
 include (umbrella/flit-core)
 include (umbrella/setuptools-scm)
 
@@ -38,7 +36,7 @@ umbrella_patchcheck (FLIT_SCM_PATCHCMD flit-scm)
 #
 # create flit-scm target.
 #
-ExternalProject_Add (flit-scm DEPENDS pip flit-core setuptools-scm
+ExternalProject_Add (flit-scm DEPENDS flit-core setuptools-scm
     ${FLIT_SCM_DOWNLOAD} ${FLIT_SCM_PATCHCMD}
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""

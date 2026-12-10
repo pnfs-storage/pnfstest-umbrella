@@ -13,9 +13,7 @@
 
 if (NOT TARGET setuptools-scm)
 
-include (umbrella/python)
-include (umbrella/pip)
-include (umbrella/packaging)
+include (umbrella/setuptools)
 include (umbrella/vcs-versioning)
 
 #
@@ -40,7 +38,7 @@ umbrella_patchcheck (SETUPTOOLS_SCM_PATCHCMD setuptools-scm)
 #
 # create setuptools-scm target.
 #
-ExternalProject_Add (setuptools-scm DEPENDS pip packaging vcs-versioning
+ExternalProject_Add (setuptools-scm DEPENDS setuptools vcs-versioning
     ${SETUPTOOLS_SCM_DOWNLOAD} ${SETUPTOOLS_SCM_PATCHCMD}
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""

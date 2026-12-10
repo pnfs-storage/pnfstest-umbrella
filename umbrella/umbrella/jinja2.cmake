@@ -12,8 +12,6 @@
 
 if (NOT TARGET jinja2)
 
-include (umbrella/python)
-include (umbrella/pip)
 include (umbrella/flit-core)
 include (umbrella/markupsafe)
 
@@ -37,7 +35,7 @@ umbrella_patchcheck (JINJA2_PATCHCMD jinja2)
 #
 # create jinja2 target.
 #
-ExternalProject_Add (jinja2 DEPENDS pip flit-core markupsafe
+ExternalProject_Add (jinja2 DEPENDS flit-core markupsafe
     ${JINJA2_DOWNLOAD} ${JINJA2_PATCHCMD}
     CONFIGURE_COMMAND sed -i
         -e "s/^license = .BSD-3-Clause./license = {text = \"BSD-3-Clause\"}/"
