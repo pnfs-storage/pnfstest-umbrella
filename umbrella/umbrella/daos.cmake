@@ -86,6 +86,7 @@ include (umbrella/openssl)
 include (umbrella/pmdk)
 include (umbrella/protobufc)
 include (umbrella/scons)
+include (umbrella/distro)
 include (umbrella/spdk)
 include (umbrella/ucx)
 
@@ -153,7 +154,7 @@ endif ()
 # makes its own 'build' directory under the top-level directory.
 #
 ExternalProject_Add (daos
-    DEPENDS argobots capstone cmocka fused go hwloc json-c libaio libnuma
+    DEPENDS argobots capstone cmocka distro fused go hwloc json-c libaio libnuma
             libyaml lz4 mercury ofi openssl pmdk protobufc scons spdk ucx
     ${DAOS_DOWNLOAD} ${DAOS_PATCHCMD}
     BUILD_IN_SOURCE 1
