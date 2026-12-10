@@ -13,6 +13,7 @@
 if (NOT TARGET vcs-versioning)
 
 include (umbrella/python)
+include (umbrella/pip)
 include (umbrella/packaging)
 
 #
@@ -37,14 +38,14 @@ umbrella_patchcheck (VCS_VERSIONING_PATCHCMD vcs-versioning)
 #
 # create vcs-versioning target.
 #
-ExternalProject_Add (vcs-versioning DEPENDS python packaging
+ExternalProject_Add (vcs-versioning DEPENDS pip packaging
     ${VCS_VERSIONING_DOWNLOAD} ${VCS_VERSIONING_PATCHCMD}
     SOURCE_SUBDIR vcs-versioning
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""
     INSTALL_COMMAND ${UMBRELLA_ENV} python3 -m pip install
             --prefix=${CMAKE_INSTALL_PREFIX}
-            --no-build-isolation --no-deps --no-user
+            --no-build-isolation --no-deps --no-user --ignore-installed
             <SOURCE_DIR>/vcs-versioning
     UPDATE_COMMAND "")
 

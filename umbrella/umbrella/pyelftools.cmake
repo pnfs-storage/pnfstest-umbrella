@@ -15,6 +15,7 @@ umbrella_prebuilt_check (pyelftools PROGRAM readelf.py)
 if (NOT TARGET pyelftools)
 
 include (umbrella/python)
+include (umbrella/pip)
 
 #
 # umbrella option variables
@@ -36,13 +37,13 @@ umbrella_patchcheck (PYELFTOOLS_PATCHCMD pyelftools)
 #
 # create pyelftools target.
 #
-ExternalProject_Add (pyelftools DEPENDS python
+ExternalProject_Add (pyelftools DEPENDS pip
     ${PYELFTOOLS_DOWNLOAD} ${PYELFTOOLS_PATCHCMD}
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""
     INSTALL_COMMAND ${UMBRELLA_ENV} python3 -m pip install
             --prefix=${CMAKE_INSTALL_PREFIX}
-            --no-build-isolation  --no-compile --no-user <SOURCE_DIR>
+            --no-build-isolation --no-compile --no-user --ignore-installed <SOURCE_DIR>
     UPDATE_COMMAND "")
 
 endif (NOT TARGET pyelftools)

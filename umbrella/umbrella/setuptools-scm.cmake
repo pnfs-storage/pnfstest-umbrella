@@ -14,6 +14,7 @@
 if (NOT TARGET setuptools-scm)
 
 include (umbrella/python)
+include (umbrella/pip)
 include (umbrella/packaging)
 include (umbrella/vcs-versioning)
 
@@ -39,13 +40,13 @@ umbrella_patchcheck (SETUPTOOLS_SCM_PATCHCMD setuptools-scm)
 #
 # create setuptools-scm target.
 #
-ExternalProject_Add (setuptools-scm DEPENDS python packaging vcs-versioning
+ExternalProject_Add (setuptools-scm DEPENDS pip packaging vcs-versioning
     ${SETUPTOOLS_SCM_DOWNLOAD} ${SETUPTOOLS_SCM_PATCHCMD}
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""
     INSTALL_COMMAND ${UMBRELLA_ENV} python3 -m pip install
         --prefix=${CMAKE_INSTALL_PREFIX}
-        --no-build-isolation --no-deps --no-user
+        --no-build-isolation --no-deps --no-user --ignore-installed
         <SOURCE_DIR>/setuptools-scm
     UPDATE_COMMAND "")
 

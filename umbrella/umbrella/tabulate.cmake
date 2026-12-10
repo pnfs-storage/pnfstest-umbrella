@@ -13,6 +13,7 @@
 if (NOT TARGET tabulate)
 
 include (umbrella/python)
+include (umbrella/pip)
 include (umbrella/flit-scm)
 
 #
@@ -35,7 +36,7 @@ umbrella_patchcheck (TABULATE_PATCHCMD tabulate)
 #
 # create tabulate target.
 #
-ExternalProject_Add (tabulate DEPENDS python flit-scm
+ExternalProject_Add (tabulate DEPENDS pip flit-scm
     ${TABULATE_DOWNLOAD} ${TABULATE_PATCHCMD}
     CONFIGURE_COMMAND sed -i
         -e "s/^license = .MIT./license = {text = \"MIT\"}/"
@@ -44,7 +45,7 @@ ExternalProject_Add (tabulate DEPENDS python flit-scm
     BUILD_COMMAND ""
     INSTALL_COMMAND ${UMBRELLA_ENV} python3 -m pip install
             --prefix=${CMAKE_INSTALL_PREFIX}
-            --no-build-isolation --no-user <SOURCE_DIR>
+            --no-build-isolation --no-user --ignore-installed <SOURCE_DIR>
     UPDATE_COMMAND "")
 
 endif (NOT TARGET tabulate)

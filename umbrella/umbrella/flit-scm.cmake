@@ -13,6 +13,7 @@
 if (NOT TARGET flit-scm)
 
 include (umbrella/python)
+include (umbrella/pip)
 include (umbrella/flit-core)
 include (umbrella/setuptools-scm)
 
@@ -37,13 +38,13 @@ umbrella_patchcheck (FLIT_SCM_PATCHCMD flit-scm)
 #
 # create flit-scm target.
 #
-ExternalProject_Add (flit-scm DEPENDS python flit-core setuptools-scm
+ExternalProject_Add (flit-scm DEPENDS pip flit-core setuptools-scm
     ${FLIT_SCM_DOWNLOAD} ${FLIT_SCM_PATCHCMD}
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""
     INSTALL_COMMAND ${UMBRELLA_ENV} python3 -m pip install
             --prefix=${CMAKE_INSTALL_PREFIX}
-            --no-build-isolation --no-user <SOURCE_DIR>
+            --no-build-isolation --no-user --ignore-installed <SOURCE_DIR>
     UPDATE_COMMAND "")
 
 endif (NOT TARGET flit-scm)

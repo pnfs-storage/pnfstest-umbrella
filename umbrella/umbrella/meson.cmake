@@ -19,6 +19,7 @@ if (NOT TARGET meson)
 # depends
 #
 include (umbrella/python)
+include (umbrella/pip)
 
 #
 # umbrella option variables
@@ -42,14 +43,14 @@ umbrella_patchcheck (MESON_PATCHCMD meson)
 # --no-build-isolation avoids pip trying to fetch build deps from the
 # network (important for air-gapped builds).
 #
-ExternalProject_Add (meson DEPENDS python
+ExternalProject_Add (meson DEPENDS pip
     ${MESON_DOWNLOAD} ${MESON_PATCHCMD}
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""
     INSTALL_COMMAND ${UMBRELLA_ENV} python3 -m pip install
             --prefix=${CMAKE_INSTALL_PREFIX}
             --no-build-isolation
-            --no-user
+            --no-user --ignore-installed
             <SOURCE_DIR>
     UPDATE_COMMAND "")
 

@@ -13,6 +13,7 @@
 if (NOT TARGET markupsafe)
 
 include (umbrella/python)
+include (umbrella/pip)
 
 #
 # umbrella option variables
@@ -35,7 +36,7 @@ umbrella_patchcheck (MARKUPSAFE_PATCHCMD markupsafe)
 # create markupsafe target.
 # C extension: pip builds and installs from source.
 #
-ExternalProject_Add (markupsafe DEPENDS python
+ExternalProject_Add (markupsafe DEPENDS pip
     ${MARKUPSAFE_DOWNLOAD} ${MARKUPSAFE_PATCHCMD}
     CONFIGURE_COMMAND sed -i
         -e "s/^license = .BSD-3-Clause./license = {text = \"BSD-3-Clause\"}/"
@@ -44,7 +45,7 @@ ExternalProject_Add (markupsafe DEPENDS python
     BUILD_COMMAND ""
     INSTALL_COMMAND ${UMBRELLA_ENV} python3 -m pip install
             --prefix=${CMAKE_INSTALL_PREFIX}
-            --no-build-isolation --no-user <SOURCE_DIR>
+            --no-build-isolation --no-user --ignore-installed <SOURCE_DIR>
     UPDATE_COMMAND "")
 
 endif (NOT TARGET markupsafe)

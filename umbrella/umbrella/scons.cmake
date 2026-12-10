@@ -33,6 +33,7 @@ umbrella_patchcheck (SCONS_PATCHCMD scons)
 # depends
 #
 include (umbrella/python)
+include (umbrella/pip)
 
 #
 # create scons target
@@ -48,7 +49,7 @@ include (umbrella/python)
 # the license info is optional metadata that is not needed to run scons.
 # let's just get rid of it.
 #
-ExternalProject_Add (scons DEPENDS python
+ExternalProject_Add (scons DEPENDS pip
     ${SCONS_DOWNLOAD} ${SCONS_PATCHCMD}
     CONFIGURE_COMMAND sed -i
         -e "s/^license = .MIT./license = {text = \"MIT\"}/"
@@ -58,7 +59,7 @@ ExternalProject_Add (scons DEPENDS python
     INSTALL_COMMAND ${UMBRELLA_ENV} python3 -m pip install
             --prefix=${CMAKE_INSTALL_PREFIX}
             --no-build-isolation
-            --no-user
+            --no-user --ignore-installed
             <SOURCE_DIR>
     UPDATE_COMMAND "")
 
