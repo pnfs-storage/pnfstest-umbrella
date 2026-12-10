@@ -5,45 +5,42 @@
 
 #
 # config:
-#  FLIT_CORE_REPO - url of git repository
-#  FLIT_CORE_TAG  - tag to checkout of git
-#  FLIT_CORE_TAR  - cache tar file name (default should be ok)
+#  FLIT_CORE_REPO - url of git repository  (via flit-core-src.cmake)
+#  FLIT_CORE_TAG  - tag to checkout of git (via flit-core-src.cmake)
+#  FLIT_CORE_TAR  - cache tar file name    (via flit-core-src.cmake)
 #
-
 
 if (NOT TARGET flit-core)
 
+#
+# check for flit_core in system python using umbrella_prebuilt_pymod_check
+#
 include (umbrella/python)
+umbrella_prebuilt_pymod_check(flit-core flit_core)
+
+if (TARGET flit-core)
+    return()   # flit-core is prebuilt or already established
+endif()
 
 #
-# umbrella option variables
+# depends
 #
-umbrella_defineopt (FLIT_CORE_REPO "https://github.com/pypa/flit.git"
-                    STRING "FLIT_CORE GIT repository")
-umbrella_defineopt (FLIT_CORE_TAG "main" STRING "FLIT_CORE GIT tag")
-umbrella_defineopt (FLIT_CORE_TAR "flit-core-${FLIT_CORE_TAG}.tar.gz"
-                    STRING "FLIT_CORE cache tar file")
+include (umbrella/flit-core-src)   # handles cfg/download for us
+include (umbrella/pip)
 
 #
-# generate parts of the ExternalProject_Add args...
+# create flit-core target
 #
-umbrella_download (FLIT_CORE_DOWNLOAD flit-core ${FLIT_CORE_TAR}
-                   GIT_REPOSITORY ${FLIT_CORE_REPO}
-                   GIT_TAG ${FLIT_CORE_TAG})
-umbrella_patchcheck (FLIT_CORE_PATCHCMD flit-core)
-
-#
-# create flit-core target.  flit_core is pure python that can bootstrap
-# itself without any additional packages.
-#
-ExternalProject_Add (flit-core DEPENDS python
-    ${FLIT_CORE_DOWNLOAD} ${FLIT_CORE_PATCHCMD}
-    SOURCE_SUBDIR flit_core
+ExternalProject_Add (flit-core DEPENDS pip flit-core-src
+    DOWNLOAD_COMMAND ""
+    SOURCE_DIR
+        ${CMAKE_BINARY_DIR}/flit-core-src-prefix/src/flit-core-src/flit_core
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""
     INSTALL_COMMAND ${UMBRELLA_ENV} python3 -m pip install
-            --prefix=${CMAKE_INSTALL_PREFIX}
-            --no-build-isolation --no-user <SOURCE_DIR>/flit_core
+        --prefix=${CMAKE_INSTALL_PREFIX}
+        --no-build-isolation --no-user --ignore-installed
+        ${CMAKE_BINARY_DIR}/flit-core-src-prefix/src/flit-core-src/flit_core
     UPDATE_COMMAND "")
 
 endif (NOT TARGET flit-core)

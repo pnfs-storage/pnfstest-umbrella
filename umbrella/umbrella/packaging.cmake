@@ -12,8 +12,8 @@
 
 if (NOT TARGET packaging)
 
-include (umbrella/python)
 include (umbrella/flit-core)
+include (umbrella/pip)
 
 #
 # umbrella option variables
@@ -35,13 +35,14 @@ umbrella_patchcheck (PACKAGING_PATCHCMD packaging)
 #
 # create packaging target.
 #
-ExternalProject_Add (packaging DEPENDS python flit-core
+ExternalProject_Add (packaging DEPENDS flit-core pip
     ${PACKAGING_DOWNLOAD} ${PACKAGING_PATCHCMD}
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""
     INSTALL_COMMAND ${UMBRELLA_ENV} python3 -m pip install
             --prefix=${CMAKE_INSTALL_PREFIX}
-            --no-build-isolation --no-deps --no-user <SOURCE_DIR>
+            --no-build-isolation --no-deps --no-user --ignore-installed
+            <SOURCE_DIR>
     UPDATE_COMMAND "")
 
 endif (NOT TARGET packaging)

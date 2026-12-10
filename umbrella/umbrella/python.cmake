@@ -9,9 +9,6 @@
 #  PYTHON_TAG           - tag to checkout of git
 #  PYTHON_TAR           - cache tar file name (default should be ok)
 #  PYTHON_OPTIMIZATIONS - build python with --enable-optimizations
-#  SETUPTOOLS_REPO      - python setuptools repository
-#  SETUPTOOLS_TAG       - setuptools tag to checkout of git
-#  SETUPTOOLS_TAR       - setuptools cache tar file name
 #
 
 if (TARGET python)
@@ -20,6 +17,30 @@ endif (TARGET python)
 
 umbrella_prebuilt_default(python TRY)
 umbrella_prebuilt_check(python PROGRAM python3)
+
+#
+# umbrella_prebuilt_pymod_check: check if we are using a prebuilt
+# python and it includes the given module.   if this is true we
+# create a prebuilt target for the module.  otherwise should try
+# to build it.  used to help bootstrap pip, filt-core, and setuptools.
+#
+function (umbrella_prebuilt_pymod_check target module)
+    if (NOT UMBRELLA_PREBUILT_CHECK_python)
+        return()    # not using prebuilt python, so no prebuilt modules
+    endif()
+
+    # probe prebuilt python for the module
+    execute_process(
+        COMMAND ${UMBRELLA_PREBUILT_CHECK_python} -c "import ${module}"
+        RESULT_VARIABLE _result
+        OUTPUT_QUIET ERROR_QUIET)
+
+    if (_result EQUAL 0)
+        umbrella_prebuilt_check(${target})
+    else()
+        message(STATUS "  No prebuilt ${target} target - will try to build it")
+    endif()
+endfunction()
 
 if (TARGET python)   # can only be true if we are using a prebuilt target
 
@@ -39,7 +60,7 @@ if (TARGET python)   # can only be true if we are using a prebuilt target
     #
     # run python-mkwrapper.py with prebuilt python.  we set
     # DEB_PYTHON_INSTALL_LAYOUT=deb_system to ensure that ubuntu/debian
-    # systems supress the 'local/' infix that they patched into their
+    # systems supress the 'local/' hack that they patched into their
     # python install.  this makes the path consistent across umbrella
     # installs and also with what pip will use when invoked via our wrapper
     # (which also sets this variable).
@@ -59,11 +80,7 @@ if (TARGET python)   # can only be true if we are using a prebuilt target
 endif (TARGET python)
 
 #
-# we are building our own python from source.   unfortunately, setuptools
-# has been unbundled from the main python distribution and we really want
-# to build and install it along side of python.  we add an internal target
-# that just downloads the source (or unpacks the cache tar file) and
-# then we can install setup tools after the python install is done.
+# build python from source
 #
 
 #
@@ -76,12 +93,6 @@ umbrella_defineopt (PYTHON_TAR "python-${PYTHON_TAG}.tar.gz"
                     STRING "PYTHON cache tar file")
 umbrella_defineopt (PYTHON_OPTIMIZATIONS "ON" BOOL
                     "build python with --enable-optimizations")
-umbrella_defineopt (SETUPTOOLS_REPO
-                    "https://github.com/pypa/setuptools.git"
-                    STRING "SETUPTOOLS GIT repository")
-umbrella_defineopt (SETUPTOOLS_TAG "main" STRING "SETUPTOOLS GIT tag")
-umbrella_defineopt (SETUPTOOLS_TAR "setuptools-${SETUPTOOLS_TAG}.tar.gz"
-                    STRING "SETUPTOOLS cache tar file")
 
 #
 # generate parts of the ExternalProject_Add args...
@@ -90,10 +101,6 @@ umbrella_download (PYTHON_DOWNLOAD python ${PYTHON_TAR}
                    GIT_REPOSITORY ${PYTHON_REPO}
                    GIT_TAG ${PYTHON_TAG})
 umbrella_patchcheck (PYTHON_PATCHCMD python)
-umbrella_download (SETUPTOOLS_DOWNLOAD setuptools ${SETUPTOOLS_TAR}
-                   GIT_REPOSITORY ${SETUPTOOLS_REPO}
-                   GIT_TAG ${SETUPTOOLS_TAG})
-umbrella_patchcheck (SETUPTOOLS_PATCHCMD setuptools)
 
 #
 # depends
@@ -115,20 +122,12 @@ if (PYTHON_OPTIMIZATIONS)
 endif()
 
 #
-# create setuptools source code download target
-#
-ExternalProject_Add (setuptools
-    ${SETUPTOOLS_DOWNLOAD} ${SETUPTOOLS_PATCHCMD}
-    CONFIGURE_COMMAND ""
-    BUILD_COMMAND ""
-    INSTALL_COMMAND ""
-    UPDATE_COMMAND "")
-
-#
-# create python target
+# create python target.  ensurepip installs pip into the built python,
+# so pip.cmake can mark pip as prebuilt when python is source-built.
+# setuptools, flit-core etc. are handled by their own cmake files via pip.
 #
 ExternalProject_Add (python DEPENDS bzip2 libffi mpdecimal openssl
-                                     setuptools sqlite3 xz zlib
+                                     sqlite3 xz zlib
     ${PYTHON_DOWNLOAD} ${PYTHON_PATCHCMD}
     CONFIGURE_COMMAND <SOURCE_DIR>/configure ${UMBRELLA_COMP}
                       ${UMBRELLA_CPPFLAGS} ${UMBRELLA_LDFLAGS}
@@ -136,9 +135,5 @@ ExternalProject_Add (python DEPENDS bzip2 libffi mpdecimal openssl
                       ${PYTHON_EXTRA_FLAGS}
                       --enable-shared
     INSTALL_COMMAND make install
-    COMMAND <BINARY_DIR>/python -m ensurepip --upgrade --default-pip
-    COMMAND <BINARY_DIR>/python -m pip install
-            --prefix=${CMAKE_INSTALL_PREFIX}
-            --no-user
-            <SOURCE_DIR>/../../../setuptools-prefix/src/setuptools
+    COMMAND ${UMBRELLA_ENV} python3 -m ensurepip --upgrade --default-pip
     UPDATE_COMMAND "")
