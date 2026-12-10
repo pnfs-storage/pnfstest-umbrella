@@ -32,8 +32,7 @@ umbrella_patchcheck (SCONS_PATCHCMD scons)
 #
 # depends
 #
-include (umbrella/python)
-include (umbrella/pip)
+include (umbrella/setuptools)
 
 #
 # create scons target
@@ -49,7 +48,7 @@ include (umbrella/pip)
 # the license info is optional metadata that is not needed to run scons.
 # let's just get rid of it.
 #
-ExternalProject_Add (scons DEPENDS pip
+ExternalProject_Add (scons DEPENDS setuptools
     ${SCONS_DOWNLOAD} ${SCONS_PATCHCMD}
     CONFIGURE_COMMAND sed -i
         -e "s/^license = .MIT./license = {text = \"MIT\"}/"

@@ -14,8 +14,7 @@ umbrella_prebuilt_check (pyelftools PROGRAM readelf.py)
 
 if (NOT TARGET pyelftools)
 
-include (umbrella/python)
-include (umbrella/pip)
+include (umbrella/setuptools)
 
 #
 # umbrella option variables
@@ -37,7 +36,7 @@ umbrella_patchcheck (PYELFTOOLS_PATCHCMD pyelftools)
 #
 # create pyelftools target.
 #
-ExternalProject_Add (pyelftools DEPENDS pip
+ExternalProject_Add (pyelftools DEPENDS setuptools
     ${PYELFTOOLS_DOWNLOAD} ${PYELFTOOLS_PATCHCMD}
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""

@@ -45,11 +45,12 @@ umbrella_patchcheck (SETUPTOOLS_PATCHCMD setuptools)
 include (umbrella/flit-core)
 include (umbrella/packaging)
 include (umbrella/pip)
+include (umbrella/wheel)
 
 #
 # create setuptools target
 #
-ExternalProject_Add (setuptools DEPENDS flit-core packaging pip
+ExternalProject_Add (setuptools DEPENDS flit-core packaging pip wheel
     ${SETUPTOOLS_DOWNLOAD} ${SETUPTOOLS_PATCHCMD}
     CONFIGURE_COMMAND ""
     BUILD_COMMAND ""

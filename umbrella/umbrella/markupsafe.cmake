@@ -12,8 +12,7 @@
 
 if (NOT TARGET markupsafe)
 
-include (umbrella/python)
-include (umbrella/pip)
+include (umbrella/setuptools)
 
 #
 # umbrella option variables
@@ -36,7 +35,7 @@ umbrella_patchcheck (MARKUPSAFE_PATCHCMD markupsafe)
 # create markupsafe target.
 # C extension: pip builds and installs from source.
 #
-ExternalProject_Add (markupsafe DEPENDS pip
+ExternalProject_Add (markupsafe DEPENDS setuptools
     ${MARKUPSAFE_DOWNLOAD} ${MARKUPSAFE_PATCHCMD}
     CONFIGURE_COMMAND sed -i
         -e "s/^license = .BSD-3-Clause./license = {text = \"BSD-3-Clause\"}/"
