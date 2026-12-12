@@ -81,7 +81,7 @@ ExternalProject_Add (spdk
         --without-crypto
         --with-isal=${CMAKE_INSTALL_PREFIX}
         --with-isal-crypto=${CMAKE_INSTALL_PREFIX}
-    BUILD_COMMAND ${UMBRELLA_ENV}
+    BUILD_COMMAND ${UMBRELLA_ENV} "${UMBRELLA_PKGCFGPATH}"
                   make
                   "DPDK_LDFLAGS=${UMBRELLA_LDFLAGS_VAL}"
     #
