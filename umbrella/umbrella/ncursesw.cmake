@@ -19,9 +19,15 @@ umbrella_prebuilt_check(ncursesw FILE ncursesw/ncurses.h)
 
 if (NOT TARGET ncursesw)
 
+#
+# depends (we need ncurses ensure that we do not have builds of
+# ncurses and ncursesw running in parallel, as the tic build step
+# is not safe to run concurrently in both builds).
+#
+include (umbrella/ncurses)
 include (umbrella/ncurses-src)
 
-ExternalProject_Add (ncursesw DEPENDS ncurses-src
+ExternalProject_Add (ncursesw DEPENDS ncurses-src ncurses
     DOWNLOAD_COMMAND ""
     SOURCE_DIR ${CMAKE_BINARY_DIR}/ncurses-src-prefix/src/ncurses-src
     CONFIGURE_COMMAND <SOURCE_DIR>/configure ${UMBRELLA_COMP}
