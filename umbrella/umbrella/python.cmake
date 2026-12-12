@@ -108,6 +108,7 @@ umbrella_patchcheck (PYTHON_PATCHCMD python)
 include (umbrella/bzip2)
 include (umbrella/libffi)
 include (umbrella/mpdecimal)
+include (umbrella/ncursesw)
 include (umbrella/openssl)
 include (umbrella/sqlite3)
 include (umbrella/xz)
@@ -126,7 +127,7 @@ endif()
 # so pip.cmake can mark pip as prebuilt when python is source-built.
 # setuptools, flit-core etc. are handled by their own cmake files via pip.
 #
-ExternalProject_Add (python DEPENDS bzip2 libffi mpdecimal openssl
+ExternalProject_Add (python DEPENDS bzip2 libffi mpdecimal ncursesw openssl
                                      sqlite3 xz zlib
     ${PYTHON_DOWNLOAD} ${PYTHON_PATCHCMD}
     CONFIGURE_COMMAND <SOURCE_DIR>/configure ${UMBRELLA_COMP}
