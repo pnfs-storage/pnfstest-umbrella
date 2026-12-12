@@ -39,10 +39,13 @@ include (umbrella/ndctl)
 # the hand-built Makefiles in pmdk want LDFLAGS in EXTRA_LDFLAGS
 # (otherwise we get linking errors).   so we prepend "EXTRA_" to it
 # in pmdk-extra-ldflags.
+# XXX: bug in pmdk EXAMPLE Makefiles: CPPFLAGS isn't getting passed
+#      down into pminvaders build (issue if ncurses.h is in non-std
+#      location)
 #
 set(pmdk-extra-ldflags "EXTRA_${UMBRELLA_LDFLAGS}")
 set(pmdk-makeargs ${UMBRELLA_COMP} ${UMBRELLA_CPPFLAGS} ${pmdk-extra-ldflags}
-     prefix=${CMAKE_INSTALL_PREFIX} DOC=n)
+     prefix=${CMAKE_INSTALL_PREFIX} DOC=n BUILD_EXAMPLES=n)
 
 #
 # create pmdk target
