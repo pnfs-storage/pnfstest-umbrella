@@ -34,25 +34,47 @@ umbrella_download (READLINE_DOWNLOAD readline ${READLINE_TAR}
 umbrella_patchcheck (READLINE_PATCHCMD readline)
 
 #
-# readline depends on having a terminal library.  we are going to
-# assume that all posix systems are going to have one (if that breaks,
-# we will have to add an umbrella build for ncurses).  for now we are
-# going to use find_library() to find the correct name for the
-# terminal lib for this system (since the name can vary across
-# platforms).
+# readline's build scripts generate a library with unresolved/undefined
+# symbols for the terminal library.  the build expects you to provide
+# a '-l' lib flag that links to your local terminal library on the
+# build command line in the "SHLIB_LIBS" variable (so that it can
+# add a dependency to it when the readline shared lib is created).
+# failure to provide a valid SHLIB_LIBS value may result in it creating
+# a readline lib that causes undefined symbol errors at link time.
 #
-find_library(READLINE_TINFO NAMES tinfo terminfo ncurses)
-if (NOT READLINE_TINFO)
-    message(FATAL_ERROR "readline: cannot find tinfo/terminfo/ncurses library")
-endif()
-get_filename_component(READLINE_TINFO_LIB ${READLINE_TINFO} NAME_WE)
-string(REPLACE "lib" "-l" READLINE_SHLIB_LIBS ${READLINE_TINFO_LIB})
-message(STATUS "  readline: using terminal lib ${READLINE_SHLIB_LIBS}")
+# to avoid this, we need to determine a valid setting for SHLIB_LIBS.
+# if we are building our own ncurses then the value will always be
+# -ltinfo.   otherwise if we are using a prebuilt curses lib we
+# repliate the BASH_CHECK_LIB_TERMCAP test from readline autoconfig
+# scripts with find_library() to try and figure out the value.
+#
+include (umbrella/ncurses)
+if (UMBRELLA_PREBUILT_CHECK_ncurses)
+    # ncurses is prebuilt, probe for the terminal lib
+    find_library (READLINE_TERMLIB NAMES termcap tinfo curses ncursesw ncurses
+                  HINTS ${CMAKE_INSTALL_PREFIX}/lib)
+    if (READLINE_TERMLIB)
+        get_filename_component (_rl_tlib_name ${READLINE_TERMLIB} NAME_WE)
+        string (REGEX REPLACE "^lib" "" _rl_tlib_name ${_rl_tlib_name})
+        set (READLINE_SHLIB_LIBS "-l${_rl_tlib_name}")
+        message (STATUS
+            "readline: terminal lib ${READLINE_SHLIB_LIBS} (prebuilt ncurses)")
+    else ()
+        message (WARNING "readline: no terminal lib found, SHLIB_LIBS is empty")
+        set (READLINE_SHLIB_LIBS "")
+    endif ()
+else ()
+    # we are building ncurses ourselves (narrow build, --with-termlib)
+    # which always produces libtinfo.so
+    set (READLINE_SHLIB_LIBS "-ltinfo")
+    message (STATUS "readline: terminal lib -ltinfo (via ncurses)")
+endif ()
 
 #
 # create readline target
 #
-ExternalProject_Add (readline ${READLINE_DOWNLOAD} ${READLINE_PATCHCMD}
+ExternalProject_Add (readline DEPENDS ncurses
+    ${READLINE_DOWNLOAD} ${READLINE_PATCHCMD}
     CONFIGURE_COMMAND <SOURCE_DIR>/configure ${UMBRELLA_COMP}
                       ${UMBRELLA_CPPFLAGS} ${UMBRELLA_LDFLAGS}
                       --prefix=${CMAKE_INSTALL_PREFIX}
