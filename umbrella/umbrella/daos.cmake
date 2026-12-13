@@ -85,6 +85,7 @@ include (umbrella/ofi)
 include (umbrella/openssl)
 include (umbrella/pmdk)
 include (umbrella/protobufc)
+include (umbrella/python)
 include (umbrella/scons)
 include (umbrella/distro)
 include (umbrella/spdk)
@@ -98,6 +99,14 @@ umbrella_defineopt (DAOS_REPO "https://github.com/daos-stack/daos.git"
 umbrella_defineopt (DAOS_TAG "master" STRING "DAOS GIT tag")
 umbrella_defineopt (DAOS_TAR "daos-${DAOS_TAG}.tar.gz"
                     STRING "DAOS cache tar file")
+
+#
+# generate parts of the ExternalProject_Add args...
+#
+umbrella_download (DAOS_DOWNLOAD daos ${DAOS_TAR}
+                   GIT_REPOSITORY ${DAOS_REPO}
+                   GIT_TAG ${DAOS_TAG})
+umbrella_patchcheck (DAOS_PATCHCMD daos)
 
 #
 # scons does not link with "make -j" so we end up doing a serialized
@@ -115,12 +124,15 @@ umbrella_defineopt (DAOS_NPROCS "${DAOS_NPROCS_DEFAULT}"
                     STRING "DAOS scons parallel jobs")
 
 #
-# generate parts of the ExternalProject_Add args...
+# we require python dev components.  if we are using a prebuilt
+# python, ensure it has them or error out.
 #
-umbrella_download (DAOS_DOWNLOAD daos ${DAOS_TAR}
-                   GIT_REPOSITORY ${DAOS_REPO}
-                   GIT_TAG ${DAOS_TAG})
-umbrella_patchcheck (DAOS_PATCHCMD daos)
+if (UMBRELLA_PREBUILT_CHECK_python AND NOT UMBRELLA_PYTHON_DEV)
+    message (FATAL_ERROR "\n"
+        "the prebuilt python is missing development files required by daos!\n"
+        "either use your package manager to install them or set "
+        "PYTHON_PREBUILT=OFF to have umbrella build a full python install\n")
+endif ()
 
 #
 # set ALT_PREFIX to UMBRELLA_PREFIX_PATH with colon separation
@@ -154,8 +166,9 @@ endif ()
 # makes its own 'build' directory under the top-level directory.
 #
 ExternalProject_Add (daos
-    DEPENDS argobots capstone cmocka distro fused go hwloc json-c libaio libnuma
-            libyaml lz4 mercury ofi openssl pmdk protobufc scons spdk ucx
+    DEPENDS argobots capstone cmocka distro fused go hwloc json-c
+            libaio libnuma libyaml lz4 mercury ofi openssl pmdk
+            protobufc python scons spdk ucx
     ${DAOS_DOWNLOAD} ${DAOS_PATCHCMD}
     BUILD_IN_SOURCE 1
     CONFIGURE_COMMAND

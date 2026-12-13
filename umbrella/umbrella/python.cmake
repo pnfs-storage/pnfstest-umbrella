@@ -47,23 +47,35 @@ if (TARGET python)   # can only be true if we are using a prebuilt target
     #
     # we are using the prebuilt python that was found with find_program()
     # (in umbrella_prebuilt_check) and saved in the cache variable
-    # ${UMBRELLA_PREBUILT_CHECK_python}.  call out to python-mkwrapper.py
-    # to generate a wrapper script for ${CMAKE_INSTALL_PREFIX}/bin/python3
-    # that sets PYTHONPATH to include our prefix lib dirs and then execs
-    # the prebuilt python binary.
-    #
-    # the wrapper script can be used with pip to install python scripts
-    # that need to pull modules files from umbrella python dirs without
-    # having to force users to set PYTHONPATH themselves (e.g. scons).
+    # ${UMBRELLA_PREBUILT_CHECK_python}.  use the cmake Python3 module
+    # to probe the prebuilt python install to see if it includes the python
+    # development components (i.e. python .h and .so library files to
+    # compile and link with).   if so, set UMBRELLA_PYTHON_DEV.  this
+    # allows packages that need the prebuilt python to provide the
+    # development components to error out at cmake time (rather than
+    # fail later in the build phase).
     #
 
+    if (UMBRELLA_PREBUILT_CHECK_python)
+        find_package (Python3 COMPONENTS Development QUIET)
+        set (UMBRELLA_PYTHON_DEV ${Python3_Development_FOUND})
+    endif ()
+
     #
-    # run python-mkwrapper.py with prebuilt python.  we set
-    # DEB_PYTHON_INSTALL_LAYOUT=deb_system to ensure that ubuntu/debian
-    # systems supress the 'local/' hack that they patched into their
-    # python install.  this makes the path consistent across umbrella
-    # installs and also with what pip will use when invoked via our wrapper
-    # (which also sets this variable).
+    # we also call out to python-mkwrapper.py to generate a wrapper
+    # script for ${CMAKE_INSTALL_PREFIX}/bin/python3 that sets PYTHONPATH
+    # to include our prefix lib dirs and then execs  the prebuilt
+    # python binary.  this wrapper script can be used with pip to
+    # install python scripts that need to pull modules files from
+    # umbrella python dirs without having to force users to set PYTHONPATH
+    # themselves (e.g. scons).
+    #
+    # note we set DEB_PYTHON_INSTALL_LAYOUT=deb_system when running
+    # python-mkwrapper.py with the prebuilt python to ensure that
+    # ubuntu/debian systems supress the 'local/' hack that they
+    # patched into their python install.  this makes the path
+    # consistent across umbrella installs and also with what pip
+    # will use when invoked via our wrapper (which also sets this variable).
     #
     execute_process (
         COMMAND env DEB_PYTHON_INSTALL_LAYOUT=deb_system
