@@ -83,6 +83,7 @@ include (umbrella/lz4)
 include (umbrella/mercury)
 include (umbrella/ofi)
 include (umbrella/openssl)
+include (umbrella/pciutils)
 include (umbrella/pmdk)
 include (umbrella/protobufc)
 include (umbrella/python)
@@ -167,7 +168,7 @@ endif ()
 #
 ExternalProject_Add (daos
     DEPENDS argobots capstone cmocka distro fused go hwloc json-c
-            libaio libnuma libyaml lz4 mercury ofi openssl pmdk
+            libaio libnuma libyaml lz4 mercury ofi openssl pciutils pmdk
             protobufc python scons spdk ucx
     ${DAOS_DOWNLOAD} ${DAOS_PATCHCMD}
     BUILD_IN_SOURCE 1
