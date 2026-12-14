@@ -39,6 +39,7 @@ ExternalProject_Add (libffi ${LIBFFI_DOWNLOAD} ${LIBFFI_PATCHCMD}
     CONFIGURE_COMMAND <SOURCE_DIR>/configure ${UMBRELLA_COMP}
                       ${UMBRELLA_CPPFLAGS} ${UMBRELLA_LDFLAGS}
                       --prefix=${CMAKE_INSTALL_PREFIX}
+                      --libdir=${CMAKE_INSTALL_PREFIX}/lib
                       --disable-docs   # avoid makeinfo depend
                       --enable-shared
     UPDATE_COMMAND "")
