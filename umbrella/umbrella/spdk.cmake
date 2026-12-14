@@ -85,6 +85,7 @@ ExternalProject_Add (spdk
     BUILD_COMMAND ${UMBRELLA_ENV} "${UMBRELLA_PKGCFGPATH}"
                   make
                   "DPDK_LDFLAGS=${UMBRELLA_LDFLAGS_VAL}"
+                  "EXTRA_DPDK_CFLAGS=${UMBRELLA_CPPFLAGS_VAL}"
     #
     # make patchelf step a no-op.  we want our umbrella rpath!
     #
