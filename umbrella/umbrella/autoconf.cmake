@@ -17,9 +17,9 @@ if (NOT TARGET autoconf)
 #
 umbrella_defineopt (AUTOCONF_BASEURL
     "http://ftp.gnu.org/gnu/autoconf" STRING "base url for autoconf")
-umbrella_defineopt (AUTOCONF_URLFILE "autoconf-2.72.tar.gz"
+umbrella_defineopt (AUTOCONF_URLFILE "autoconf-2.73.tar.gz"
     STRING "autoconf tar file name")
-umbrella_defineopt (AUTOCONF_URLMD5 "bac878ad1e88ca3fcf7c570910cf9af1"
+umbrella_defineopt (AUTOCONF_URLMD5 "8d70bfcb3f33bd95088293cc962da838"
     STRING "MD5 of tar file")
 
 #

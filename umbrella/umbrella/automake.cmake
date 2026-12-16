@@ -17,9 +17,9 @@ if (NOT TARGET automake)
 #
 umbrella_defineopt (AUTOMAKE_BASEURL
     "http://ftp.gnu.org/gnu/automake" STRING "base url for automake")
-umbrella_defineopt (AUTOMAKE_URLFILE "automake-1.18.1.tar.gz"
+umbrella_defineopt (AUTOMAKE_URLFILE "automake-1.19.tar.gz"
     STRING "automake tar file name")
-umbrella_defineopt (AUTOMAKE_URLMD5 "5a645b175491f97de4505aae83895017"
+umbrella_defineopt (AUTOMAKE_URLMD5 "e5f5b2997decdefc0679d404bad68b17"
     STRING "MD5 of tar file")
 
 
