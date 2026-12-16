@@ -1,0 +1,236 @@
+#!/bin/sh
+#
+# preflight  check how well the system meets the desired umbrella cfg
+# 15-Dec-2026  chuck@ece.cmu.edu
+#
+
+#
+# the umbrella framework depends on the host system providing
+# a baseline posix-like environment including C/C++ compilers,
+# standard C/C++ headers/libraries, and posix system utils
+# (/bin/sh, make, etc.).  since the umbrella framework is
+# cmake-based, cmake must also be installed.
+#
+# depending on what and how code is being built, additional
+# build time tools may be required.  these tools may be provided
+# in multiple ways:
+#  1. a system-level installation using the system package manager
+#     (apt, dnf, etc.).   this may require root access.
+#  2. a user-level installation done either manually by the user
+#     or with some user-level package manager.
+#  3. generated and installed in a bootstrap prefix by the umbrella
+#     framework
+#
+# the goal of the preflight check is to inspect the system and
+# warn the user about missing support packages before they attempt
+# a build.
+#
+# notes:
+#
+#  - watch out for Linux installations that have the runtime
+#    portion of a package installed but not the development
+#    packages (which include the necessary header files and
+#    shared library symlinks needed to build with).   for
+#    example the 'readline' lib package only includes the
+#    libreadline.so.8.1 and libreadline.so.8 sym link shared
+#    library.  to get the readline C header files and readline.so
+#    symlinks needed to build new readline packages you must
+#    installed the 'readline-devel' (dnf) or 'readline-dev' (apt)
+#    package.   umbrella cannot build new readline-based apps
+#    with the system installed readline without the C headers.
+#
+#    to resolve this type of problem you need to either install
+#    the package's development files using apt/dnf (under root)
+#    or let umbrella built a full installation of the package
+#    from source.
+#
+#  - the intent is to provide bootstrap support for most common
+#    build tools in the umbrella when possible (some packages
+#    may be too complex/large).
+#
+
+#
+# this script can either be configured and sourced by an enclosing
+# script or run directly.   supported configuration variables are:
+#
+#   PREFLIGHT_SOURCED          set to 1 by enclosing script when we are sourced
+#   PREFLIGHT_UMBRELLADIR      path to umbrella dir (XXX: if not sourced?)
+#   PREFLIGHT_FAILED           failure count (enclosing script can check)
+#
+#   PREFLIGHT_MIN_CMAKE        min cmake version
+#   PREFLIGHT_MIN_AUTOCONF     min autoconf version
+#   PREFLIGHT_MIN_GO           min go version (leave empty if not req'd)
+#   PREFLIGHT_NEED_AUTOPOINT   check for autopoint
+#   PREFLIGHT_NEED_PYTHON_DEV  warn on missing python3-config
+#
+#
+
+#
+# assign default values to unset config variables
+#
+: ${PREFLIGHT_MIN_CMAKE:=3.6}
+: ${PREFLIGHT_MIN_AUTOCONF:=2.71}
+: ${PREFLIGHT_NEED_AUTOPOINT:=no}
+: ${PREFLIGHT_NEED_PYTHON_DEV:=no}
+
+#
+# count the number of failures in pfail
+#
+pfail=0
+
+#
+# helper functions
+#
+
+#
+# pf_check_cmd(cmd, fix_msg): check for a command.  on failure print
+# fix_msg, increment pfail, and return 1.  otherwise print OK and return 0.
+#
+pf_check_cmd() { 
+    if ! command -v "$1" > /dev/null ; then
+        echo "MISSING: $1"
+        echo "         fix: $2"
+        pfail=$((pfail + 1))
+        return 1
+    fi
+    echo "OK:      $1"
+    return 0
+}
+
+#
+# pf_check_pkgcmd(cmd, apt, dnf): wrapper for pf_check_cmd that uses
+# a standard fix_msg for apt/dnf packages.  same returns as pf_check_cmd.
+#
+pf_check_pkgcmd() {
+    _pf_cmd="$1"
+    _pf_apt="${2:-$1}"
+    _pf_dnf="${3:-$1}"
+    _pf_fix="install $_pf_apt (apt), $_pf_dnf (dnf)"
+    pf_check_cmd "$_pf_cmd" "$_pf_fix"
+}
+    
+#
+# pf_check_upkgcmd(cmd, apt, dnf): wrapper for pf_check_cmd that uses
+# a std fix_msg for apt/dnf/umbrella packages.  same returns as pf_check_cmd.
+#
+pf_check_upkgcmd() {
+    _pf_cmd="$1"
+    _pf_apt="${2:-$1}"
+    _pf_dnf="${3:-$1}"
+    _pf_umb="${4:-$1}"
+    _pf_fix="install $_pf_apt (apt), $_pf_dnf (dnf), $_pf_umb (umbrella)"
+    pf_check_cmd "$_pf_cmd" "$_pf_fix"
+}   
+
+#
+# pf_check_version(tag, actual, min): check actual version with minimum
+# increments pfail and returns 1 if too old.   otherwise returns 0.
+#
+pf_check_version() {
+    _pf_tag="$1"
+    _pf_actual="$2"
+    _pf_min="$3"
+    # use awk to compare dotted version strings
+    _pf_ok=$(echo "$_pf_actual $_pf_min" | awk '{
+        n = split($1, a, ".");
+        m = split($2, b, ".");
+        maxn = (n > m) ? n : m;
+        for (i = 1; i <= maxn; i++) {
+            av = (i <= n) ? a[i]+0 : 0;
+            bv = (i <= m) ? b[i]+0 : 0;
+            if (av > bv) { print "ok"; exit }
+            if (av < bv) { print "old"; exit }
+        }
+        print "ok"
+    }')
+    if [ "$_pf_ok" = "old" ]; then
+        echo "OLD:     $_pf_tag $_pf_actual (need >= $_pf_min)"
+        pfail=$((pfail + 1))
+        return 1
+    fi
+    return 0
+}
+
+#
+# core check
+#
+echo "--- core build tools ---"
+
+pf_check_cmd "${CC:-cc}" "install a C compiler (gcc, clang, etc.)"
+pf_check_cmd "${CXX:-c++}" "install a C++ compiler (g++, clang++, etc.)"
+pf_check_cmd "make" "install make"
+pf_check_cmd "git" "install git"
+
+if pf_check_cmd "cmake" "install cmake" ; then
+    _pf_cmake_ver=$(cmake --version | awk 'NR==1{print $3}')
+    pf_check_version "cmake" "$_pf_cmake_ver" "$PREFLIGHT_MIN_CMAKE"
+fi
+
+#
+# autotools and friends
+#
+echo ""
+echo "--- autotools ---"
+if pf_check_upkgcmd "autoconf" ; then
+    _pf_ac_ver=$(autoconf --version | awk 'NR==1{print $NF}')
+    pf_check_version "autoconf" "$_pf_ac_ver" "$PREFLIGHT_MIN_AUTOCONF"
+fi
+pf_check_upkgcmd "automake"
+if [ "$PREFLIGHT_NEED_AUTOPOINT" = "yes" ]; then
+    pf_check_upkgcmd "autopoint" "gettext" "gettext-devel" "gettext"
+fi
+
+#
+# pkg-config
+#
+echo ""
+echo "--- pkg-config ---"
+pf_check_upkgcmd "pkg-config" "pkg-config" "pkgconf" "pkgconf"
+
+#
+# other languages
+#
+echo ""
+echo "--- other languages ---"
+
+# XXX: we may need to beef this up if we start building perl modules
+# with umbrella (e.g. like with PREFLIGHT_NEED_PYTHON_DEV)
+pf_check_upkgcmd "perl"
+
+# for go, if requested we check the version of prebuilt go
+if [ -n "$PREFLIGHT_MIN_GO" ] && command -v go > /dev/null ; then
+    _pf_go_ver=$(go version | awk '{print $3}' | sed 's/^go//')
+    pf_check_version "go" "$_pf_go_ver" "$PREFLIGHT_MIN_GO"
+fi
+
+# python: we build if missing, but a prebuilt version might need
+# the dev header and we can check for that here
+if [ "$PREFLIGHT_NEED_PYTHON_DEV" = "yes" ] && \
+   command -v python3 > /dev/null ; then
+
+   if ! command -v python3-config > /dev/null ; then
+        echo "MISSING: python3-config (python3 dev headers)"
+        echo "         fix: install python3-dev (apt), python3-devel (dnf)"
+        echo "              or set PYTHON_PREBUILT=OFF to build python"
+        pfail=$((pfail + 1))
+   fi
+
+fi
+
+#
+# done!
+#
+echo ""
+PREFLIGHT_FAILED=$pfail
+
+#
+# if run directly (not sourced), print summary and exit
+#
+if [ -z "$PREFLIGHT_SOURCED" ]; then
+    if [ "$pfail" -gt 0 ]; then
+        echo "preflight: $pfail issue(s) found, please resolve before building"
+        exit 1
+    fi
+    echo "preflight: all checks passed"
+    exit 0
+fi
