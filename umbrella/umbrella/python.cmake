@@ -36,7 +36,7 @@ function (umbrella_prebuilt_pymod_check target module)
         OUTPUT_QUIET ERROR_QUIET)
 
     if (_result EQUAL 0)
-        umbrella_prebuilt_check(${target})
+        umbrella_prebuilt_check(${target} ALWAYS)
     else()
         message(STATUS "  No prebuilt ${target} target - will try to build it")
     endif()

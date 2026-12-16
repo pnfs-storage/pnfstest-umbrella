@@ -356,7 +356,7 @@ endfunction()
 # and makes a custom target for prebuilt targets.
 #
 function (umbrella_prebuilt_check_mktarg target value check)
-    if("${check}" STREQUAL "")
+    if("${check}" STREQUAL "ALWAYS")
         # no check requested
         set(UMBRELLA_PREBUILT_CHECK_${target} 1 CACHE INTERNAL "")
     elseif ("${check}" STREQUAL FILE)
