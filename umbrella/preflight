@@ -209,9 +209,14 @@ if [ "$PREFLIGHT_NEED_PYTHON_DEV" = "yes" ] && \
    command -v python3 > /dev/null ; then
 
    if ! command -v python3-config > /dev/null ; then
+        _pf_pyver=$(python3 --version 2>&1 | awk '{print $2}')
         echo "MISSING: python3-config (python3 dev headers)"
         echo "         fix: install python3-dev (apt), python3-devel (dnf)"
         echo "              or set PYTHON_PREBUILT=OFF to build python"
+        echo "         note: system python is ${_pf_pyver}.  newer bootstrap"
+        echo "               tools drop support for older pythons.  if the"
+        echo "               system python is too old, set PYTHON_PREBUILT=OFF"
+        echo "               in the main build to build and use a newer python."
         pfail=$((pfail + 1))
    fi
 
