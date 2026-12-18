@@ -95,6 +95,9 @@ ExternalProject_Add (spdk
                            chmod +x <SOURCE_DIR>/patchelf-wrap/patchelf"
     COMMAND env "PATH=<SOURCE_DIR>/patchelf-wrap:${UMBRELLA_BINPATH}:$ENV{PATH}"
                 make install
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+                <SOURCE_DIR>/scripts
+                ${CMAKE_INSTALL_PREFIX}/share/spdk/scripts
     UPDATE_COMMAND "")
 
 endif (NOT TARGET spdk)
