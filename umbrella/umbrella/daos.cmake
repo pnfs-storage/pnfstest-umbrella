@@ -188,7 +188,9 @@ ExternalProject_Add (daos
                   BUILD_TYPE=${DAOS_BUILD_TYPE}
                   SCONS_ENV=full
                   server client install
-    INSTALL_COMMAND ""
+    INSTALL_COMMAND ${CMAKE_COMMAND} -E create_symlink
+                ${CMAKE_INSTALL_PREFIX}/share/spdk
+                ${CMAKE_INSTALL_PREFIX}/share/daos/spdk
     UPDATE_COMMAND "")
 
 endif (NOT TARGET daos)

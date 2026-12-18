@@ -98,6 +98,9 @@ ExternalProject_Add (spdk
     COMMAND ${CMAKE_COMMAND} -E copy_directory
                 <SOURCE_DIR>/scripts
                 ${CMAKE_INSTALL_PREFIX}/share/spdk/scripts
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+                <SOURCE_DIR>/include
+                ${CMAKE_INSTALL_PREFIX}/share/spdk/include
     UPDATE_COMMAND "")
 
 endif (NOT TARGET spdk)
