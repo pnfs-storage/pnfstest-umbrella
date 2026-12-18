@@ -23,6 +23,23 @@ PREFLIGHT_UMBRELLADIR="$(dirname "$0")/umbrella"
 
 . "$PREFLIGHT_UMBRELLADIR/preflight"
 
+#
+# project-specific checks (require system packages, no umbrella bootstrap)
+#
+echo ""
+echo "--- system libraries ---"
+
+# libudev is required by ndctl (a daos dependency).  it is part of
+# systemd and cannot be built standalone, so root access is required.
+if pkg-config --exists libudev 2>/dev/null; then
+    echo "OK:      libudev"
+else
+    echo "MISSING: libudev (required by ndctl/daos)"
+    echo "         fix: install libsystemd-dev (apt), systemd-devel (dnf)"
+    echo "         note: root access required, no umbrella bootstrap available"
+    PREFLIGHT_FAILED=$((${PREFLIGHT_FAILED:-0} + 1))
+fi
+echo ""
 
 if [ "${PREFLIGHT_FAILED:-0}" -gt 0 ]; then
     echo "preflight-check.sh: $PREFLIGHT_FAILED issue(s) found"
