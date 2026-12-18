@@ -23,6 +23,8 @@ umbrella_prebuilt_check(python PROGRAM python3)
 # python and it includes the given module.   if this is true we
 # create a prebuilt target for the module.  otherwise should try
 # to build it.  used to help bootstrap pip, filt-core, and setuptools.
+# if we create a prebuilt target (via umbrella_prebuilt_check ALWAYS)
+# we pass ${ARGN} as a set of targets the prebuilt target depends on.
 #
 function (umbrella_prebuilt_pymod_check target module)
     if (NOT UMBRELLA_PREBUILT_CHECK_python)
@@ -37,7 +39,7 @@ function (umbrella_prebuilt_pymod_check target module)
 
     if (_result EQUAL 0)
         umbrella_prebuilt_default(${target} TRY)
-        umbrella_prebuilt_check(${target} ALWAYS)
+        umbrella_prebuilt_check(${target} ALWAYS ${ARGN})
     else()
         message(STATUS "  No prebuilt ${target} target - will try to build it")
     endif()

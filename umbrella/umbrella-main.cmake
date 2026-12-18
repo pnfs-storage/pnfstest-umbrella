@@ -356,9 +356,11 @@ endfunction()
 # and makes a custom target for prebuilt targets.
 #
 function (umbrella_prebuilt_check_mktarg target value check)
+    unset(prebuilt_deps)
     if("${check}" STREQUAL "ALWAYS")
         # no check requested
         set(UMBRELLA_PREBUILT_CHECK_${target} 1 CACHE INTERNAL "")
+        set(prebuilt_deps ${ARGN})    # remaining args are depends
     elseif ("${check}" STREQUAL FILE)
         # add path suffixes for systems that do multiarch include dirs
         find_file(UMBRELLA_PREBUILT_CHECK_${target} ${ARGN}
@@ -375,6 +377,7 @@ function (umbrella_prebuilt_check_mktarg target value check)
     if (UMBRELLA_PREBUILT_CHECK_${target})
         add_custom_target(${target} ALL
                           COMMAND ""
+                          DEPENDS ${prebuilt_deps}
                           COMMENT "Prebuilt ${target} target")
         message(STATUS "  Using prebuilt ${target} target")
     else()

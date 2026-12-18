@@ -13,10 +13,19 @@
 if (NOT TARGET setuptools)
 
 #
-# check for setuptools in system python using umbrella_prebuilt_pymod_check
+# depends
 #
+include (umbrella/flit-core)
+include (umbrella/packaging)
+include (umbrella/pip)
 include (umbrella/python)
-umbrella_prebuilt_pymod_check(setuptools setuptools)
+include (umbrella/wheel)
+
+#
+# check for system python setuptools, if found add with the given depends
+#
+umbrella_prebuilt_pymod_check(setuptools setuptools flit-core packaging
+                              pip python wheel)
 
 if (TARGET setuptools)
     return()   # setuptools is prebuilt or already established
@@ -38,14 +47,6 @@ umbrella_download (SETUPTOOLS_DOWNLOAD setuptools ${SETUPTOOLS_TAR}
                    GIT_REPOSITORY ${SETUPTOOLS_REPO}
                    GIT_TAG ${SETUPTOOLS_TAG})
 umbrella_patchcheck (SETUPTOOLS_PATCHCMD setuptools)
-
-#
-# depends
-#
-include (umbrella/flit-core)
-include (umbrella/packaging)
-include (umbrella/pip)
-include (umbrella/wheel)
 
 #
 # create setuptools target
